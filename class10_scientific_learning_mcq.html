@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>कक्षा १० विज्ञान MCQ - वैज्ञानिक सिकाइ</title>
+<style>
+body{font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#f3f6fb;margin:0;color:#172033}
+.container{max-width:850px;margin:auto;padding:18px}
+.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 12px #0001}
+h1{color:#174ea6;text-align:center}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer;margin:5px}
+.start{background:#174ea6;color:white}.next{background:#188038;color:white}.restart{background:#d93025;color:white}
+.option{display:block;width:100%;text-align:left;background:#f1f5f9;margin:9px 0;padding:13px;border-radius:10px;border:2px solid transparent}
+.option:hover{background:#e7eefc}.correct{background:#d9f2df!important;border-color:#188038}.wrong{background:#fde0e0!important;border-color:#d93025}
+#quiz{display:none}.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:bold}
+.progress{height:10px;background:#ddd;border-radius:8px;overflow:hidden}.bar{height:100%;background:#174ea6;width:0}
+.feedback{font-weight:bold;min-height:24px}.small{color:#5f6368}.result{text-align:center;font-size:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card" id="intro">
+<h1>कक्षा १० विज्ञान तथा प्रविधि</h1>
+<h2 style="text-align:center">एकाइ १: वैज्ञानिक सिकाइ — MCQ Quiz</h2>
+<p>विषय: चर, SI एकाइ, आधारभूत/व्युत्पन्न एकाइ, विमा र एकाइगत विश्लेषण</p>
+<p><b>नियम:</b> प्रत्येक प्रश्नमा १ सही उत्तर छ। सही उत्तर = १ अंक। गलत उत्तरको संख्या पनि छुट्टै गणना हुन्छ।</p>
+<button class="start" onclick="startQuiz()">Quiz सुरु गर्नुहोस्</button>
+</div>
+
+<div id="quiz">
+<div class="card">
+<div class="top"><span id="qno"></span><span>Score: <span id="score">0</span> | Wrong: <span id="wrong">0</span></span></div>
+<br><div class="progress"><div class="bar" id="bar"></div></div>
+</div>
+<div class="card">
+<h2 id="question"></h2>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+<button class="next" id="nextBtn" onclick="nextQuestion()" style="display:none">अर्को प्रश्न →</button>
+</div>
+</div>
+
+<div class="card result" id="result" style="display:none"></div>
+</div>
+
+<script>
+const questions = [
+["प्रयोगमा अनुसन्धानकर्ताले जानाजानी परिवर्तन गर्ने चरलाई के भनिन्छ?",["आश्रित चर","स्वतन्त्र चर","नियन्त्रित चर","स्थिरांक"],1],
+["स्वतन्त्र चर परिवर्तन हुँदा त्यसको प्रभावका कारण परिवर्तन हुने चर कुन हो?",["आश्रित चर","स्वतन्त्र चर","नियन्त्रित चर","आधारभूत चर"],0],
+["प्रयोगको निष्पक्षता कायम गर्न स्थिर राखिने चरलाई के भनिन्छ?",["आश्रित चर","स्वतन्त्र चर","नियन्त्रित चर","आकस्मिक चर"],2],
+["'बिरुवाको वृद्धिमा प्रकाशको प्रभाव' अध्ययन गर्दा प्रकाशको मात्रा कुन चर हो?",["आश्रित","स्वतन्त्र","नियन्त्रित","अपरिवर्तनीय"],1],
+["उही प्रयोगमा बिरुवाको वृद्धि कुन चर हो?",["स्वतन्त्र","आश्रित","नियन्त्रित","आधारभूत"],1],
+["निम्नमध्ये नियन्त्रित चरको उदाहरण कुन हो?",["प्रकाशको मात्रा","बिरुवाको वृद्धि","पानीको मात्रा स्थिर राख्नु","परिणाम"],2],
+["कुनै भौतिक परिमाण मापन गर्न प्रयोग गरिने निश्चित मानक परिमाणलाई के भनिन्छ?",["विमा","एकाइ","चर","त्रुटि"],1],
+["भौतिक परिमाण व्यक्त गर्ने सही सम्बन्ध कुन हो?",["परिमाण = एकाइ ÷ संख्या","परिमाण = संख्या × एकाइ","परिमाण = संख्या + एकाइ","परिमाण = एकाइ − संख्या"],1],
+["SI प्रणालीमा लम्बाइको आधारभूत एकाइ कुन हो?",["सेन्टिमिटर","मिटर","किलोमिटर","इन्च"],1],
+["SI प्रणालीमा द्रव्यमानको आधारभूत एकाइ कुन हो?",["ग्राम","किलोग्राम","टन","मिलिग्राम"],1],
+["समयको SI आधारभूत एकाइ कुन हो?",["मिनेट","घण्टा","सेकेन्ड","दिन"],2],
+["विद्युत् धाराको SI एकाइ कुन हो?",["भोल्ट","ओम","एम्पियर","वाट"],2],
+["तापक्रमको SI आधारभूत एकाइ कुन हो?",["डिग्री सेल्सियस","फरेनहाइट","केल्भिन","जुल"],2],
+["पदार्थको मात्राको SI एकाइ कुन हो?",["मोल","क्यान्डेला","एम्पियर","केल्भिन"],0],
+["ज्योति तीव्रताको SI एकाइ कुन हो?",["लक्स","क्यान्डेला","लुमेन","वाट"],1],
+["SI प्रणालीमा आधारभूत एकाइ कति वटा छन्?",["५","६","७","८"],2],
+["आधारभूत एकाइहरूलाई संयोजन गरेर प्राप्त हुने एकाइलाई के भनिन्छ?",["आधारभूत एकाइ","व्युत्पन्न एकाइ","स्थानीय एकाइ","अनिश्चित एकाइ"],1],
+["क्षेत्रफलको SI एकाइ कुन हो?",["m","m²","m³","m/s"],1],
+["आयतनको SI एकाइ कुन हो?",["m","m²","m³","kg/m³"],2],
+["वेगको SI एकाइ कुन हो?",["m/s","m/s²","N","J"],0],
+["त्वरणको SI एकाइ कुन हो?",["m","m/s","m/s²","kg/m³"],2],
+["बलको SI एकाइ कुन हो?",["जुल","वाट","न्युटन","पास्कल"],2],
+["कामको SI एकाइ कुन हो?",["न्युटन","जुल","वाट","पास्कल"],1],
+["शक्तिको SI एकाइ कुन हो?",["वाट","जुल","न्युटन","केल्भिन"],0],
+["दाबको SI एकाइ कुन हो?",["पास्कल","जुल","वाट","न्युटन"],0],
+["घनत्वको SI एकाइ कुन हो?",["kg/m","kg/m²","kg/m³","m³/kg"],2],
+["विमा (Dimension) भन्नाले के बुझिन्छ?",["मापनको त्रुटि","आधारभूत परिमाणका घातमा परिमाण व्यक्त गर्ने सम्बन्ध","एकाइको नाम","प्रयोगको परिणाम"],1],
+["द्रव्यमानको विमा कुन हो?",["L","M","T","ML"],1],
+["लम्बाइको विमा कुन हो?",["M","T","L","LT"],2],
+["समयको विमा कुन हो?",["T","L","M","LT"],0],
+["वेगको विमा कुन हो?",["LT⁻¹","LT⁻²","MLT⁻²","ML²T⁻²"],0],
+["त्वरणको विमा कुन हो?",["LT⁻¹","LT⁻²","MLT⁻²","L²T⁻¹"],1],
+["बलको विमा कुन हो?",["MLT⁻²","ML²T⁻²","ML⁻¹T⁻²","LT⁻¹"],0],
+["काम/ऊर्जाको विमा कुन हो?",["MLT⁻²","ML²T⁻²","ML²T⁻³","ML⁻¹T⁻²"],1],
+["शक्तिको विमा कुन हो?",["ML²T⁻³","ML²T⁻²","MLT⁻²","LT⁻²"],0],
+["दाबको विमा कुन हो?",["MLT⁻²","ML²T⁻²","ML⁻¹T⁻²","ML³T⁻²"],2],
+["घनत्वको विमा कुन हो?",["ML⁻³","ML³","ML⁻²T⁻¹","M⁻¹L³"],0],
+["एकाइगत विश्लेषणको मुख्य प्रयोगमध्ये कुन हो?",["रङ परिवर्तन गर्न","सूत्रको विमीय शुद्धता जाँच्न","तापक्रम घटाउन","द्रव्यमान बढाउन"],1],
+["Dimensional analysis को नेपाली अर्थ कुन हो?",["वैज्ञानिक सञ्चार","एकाइगत/विमीय विश्लेषण","प्रयोगात्मक त्रुटि","तथ्याङ्क सङ्कलन"],1],
+["F = ma मा बलको एकाइगत रूप कुन हो?",["kg·m/s","kg·m/s²","kg·m²/s²","m/s²"],1],
+["N·m कुन भौतिक परिमाणको एकाइ हो?",["काम","त्वरण","शक्ति","दाब"],0],
+["J/s कुन एकाइ हो?",["न्युटन","पास्कल","वाट","केल्भिन"],2],
+["N/m² कुन एकाइ हो?",["जुल","पास्कल","वाट","मोल"],1],
+["m/s² कुन परिमाणको एकाइ हो?",["वेग","त्वरण","बल","शक्ति"],1],
+["प्रयोगमा 'कुन कुराको प्रभाव कुन कुरामा?' भन्ने प्रश्नमा प्रभाव पार्ने कुरा सामान्यतया कुन चर हुन्छ?",["आश्रित","स्वतन्त्र","नियन्त्रित","त्रुटि"],1],
+["एकाइगत विश्लेषणले के गर्न सक्दैन?",["सूत्रको विमा जाँच्न","एकाइ परिवर्तनमा सहयोग गर्न","सूत्रको विमीय असंगति देखाउन","प्रयोगको वास्तविक परिणाम आफैं पत्ता लगाउन"],3],
+["s = ut + ½at² मा ut को विमा कुन हुन्छ?",["L","LT⁻¹","LT⁻²","MLT⁻²"],0],
+["s = ut + ½at² मा at² को विमा कुन हुन्छ?",["L","LT⁻¹","LT⁻²","M"],0],
+["सूत्र सही हुनका लागि समीकरणका दुवै पक्षको के समान हुनुपर्छ?",["रङ","विमा","नाम","तापक्रम"],1],
+["एकाइगत विश्लेषणबाट सूत्र सही देखिए पनि त्यसले के पूर्ण रूपमा प्रमाणित गर्दैन?",["सूत्रको विमीय संगति","सूत्रको पूर्ण वैज्ञानिक सत्यता","एकाइको समानता","विमाको मिलान"],1]
+];
+
+let current=0, score=0, wrong=0, answered=false;
+function startQuiz(){document.getElementById("intro").style.display="none";document.getElementById("quiz").style.display="block";showQuestion();}
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+ document.getElementById("qno").textContent=`प्रश्न ${current+1} / ${questions.length}`;
+ document.getElementById("score").textContent=score;
+ document.getElementById("wrong").textContent=wrong;
+ document.getElementById("bar").style.width=((current)/questions.length*100)+"%";
+ document.getElementById("question").textContent=q[0];
+ document.getElementById("feedback").textContent="";
+ document.getElementById("nextBtn").style.display="none";
+ const box=document.getElementById("options"); box.innerHTML="";
+ q[1].forEach((opt,i)=>{
+  const b=document.createElement("button"); b.className="option"; b.textContent=String.fromCharCode(65+i)+". "+opt;
+  b.onclick=()=>answer(i,b); box.appendChild(b);
+ });
+}
+function answer(i,btn){
+ if(answered)return; answered=true;
+ const q=questions[current];
+ document.querySelectorAll(".option").forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add("correct");});
+ if(i===q[2]){score++;document.getElementById("feedback").textContent="✅ सही उत्तर! +1 अंक";btn.classList.add("correct");}
+ else{wrong++;btn.classList.add("wrong");document.getElementById("feedback").textContent="❌ गलत उत्तर! सही उत्तर: "+q[1][q[2]];}
+ document.getElementById("score").textContent=score;document.getElementById("wrong").textContent=wrong;
+ document.getElementById("nextBtn").style.display="inline-block";
+}
+function nextQuestion(){
+ current++;
+ if(current<questions.length)showQuestion();else finish();
+}
+function finish(){
+ document.getElementById("quiz").style.display="none";
+ const percent=Math.round(score/questions.length*100);
+ document.getElementById("result").style.display="block";
+ document.getElementById("result").innerHTML=`<h1>🎉 Quiz सम्पन्न!</h1><p><b>कुल प्रश्न:</b> ${questions.length}</p><p>✅ सही: <b>${score}</b></p><p>❌ गलत: <b>${wrong}</b></p><p>🏆 Score: <b>${score}/${questions.length}</b> (${percent}%)</p><button class="restart" onclick="location.reload()">फेरि प्रयास गर्नुहोस्</button>`;
+}
+</script>
+</body>
+</html>
